@@ -1,0 +1,63 @@
+name: Security regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Locked build and security regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify toolchain and install lockfile
+        run: |
+          if [ "$(npm --version)" != 11.21.3 ]; then npm install --global npm@11.21.3 --no-audit --no-fund; fi
+          test "$(node --version)" = v24.24.0
+          test "$(npm --version)" = 11.21.3
+          npm ci
+          rm -rf ci-input ci-evidence test-results
+          mkdir -p ci-input
+      - name: Typecheck and build
+        run: |
+          npm run typecheck
+          npm run build
+      - name: Unit regression
+        run: npm run test:unit -- --reporter=json --outputFile=ci-input/unit.json
+      - name: Integration regression
+        run: npm run test:integration -- --reporter=json --outputFile=ci-input/integration.json
+      - name: Install matching Playwright Chromium
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Verify matching browser and runtime
+        run: node scripts/ci-evidence.mjs runtime
+      - name: Browser regression
+        run: |
+          test -z "${LAB_TEST_CHROMIUM:-}"
+          npm run test:browser
+      - name: Verify and summarize evidence
+        if: always()
+        env:
+          PRIOR_STATUS: ${{ job.status }}
+        run: node scripts/ci-evidence.mjs summarize
+      - name: Store bounded evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence/summary.json
+          if-no-files-found: error
+          retention-days: 30

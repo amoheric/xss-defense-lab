@@ -1,0 +1,37 @@
+{
+  "name": "xss-defense-lab",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "description": "Original local-only secure coding engineering lab.",
+  "engines": {
+    "node": "24.24.0",
+    "npm": "11.21.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.client.json --noEmit",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.server.json && tsc -p tsconfig.client.json && node scripts/assets.mjs",
+    "start": "node dist/server/main.js",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:browser": "playwright test",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:browser",
+    "reset-data": "node dist/server/storage/reset.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "ejs": "7.0.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "vite": "8.4.6",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/express": "5.0.6",
+    "@types/ejs": "3.1.5"
+  }
+}

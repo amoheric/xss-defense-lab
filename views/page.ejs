@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XSS Defense Lab | Secure Coding Engineering</title>
+<link rel="stylesheet" href="/assets/lab.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">XSS<span> Defense Lab</span></a><span class="local">LOCAL · SECURE BY DEFAULT</span></header>
+<div class="layout">
+<aside><nav aria-label="Lab modules">
+<a class="nav-home" href="/" <% if(page==='home'){ %>aria-current="page"<% } %>>Overview</a>
+<% for (const item of pages) { %>
+<a href="/lab/<%= item.slug %>" class="nav-item <%= page===item.slug || (item.slug==='navigation' && ['overview','review'].includes(page)) ? 'active':'' %>"><span><%= item.id %></span><%= item.name %></a>
+<% } %>
+</nav><p class="aside-foot">CSC442 · P02<br>Eric Amoh Adjei</p></aside>
+<main>
+<% if (page==='home') { %>
+<div class="hero"><div><span class="eyebrow">APPLICATION SECURITY ENGINEERING</span><h1>Secure by design.<br>Built for verification.</h1><p>Explore six original, controlled workflows based on cross-site scripting investigations. Each module keeps untrusted data separate from executable code.</p></div><div class="hero-mark" aria-hidden="true"><div class="shield">✓</div><div>6 MODULES</div></div></div>
+<div class="section-heading"><h2>Security modules</h2><span>Six distinct trust boundaries</span></div>
+<div class="cards"><% for(const item of pages){ %><a class="card" href="/lab/<%= item.slug %>"><span class="case">XSS-<%= item.id %></span><h3><%= item.name %></h3><p><%= item.description %></p><span class="context"><%= item.context %></span><span class="arrow" aria-hidden="true">↗</span></a><% } %></div>
+<% } else { const current=pages.find(p=>p.slug===page || (p.slug==='navigation' && ['overview','review'].includes(page))); %>
+<div class="module-head"><a href="/">← All modules</a><div class="eyebrow">XSS-<%= current.id %> · <%= current.context %></div><h1><%= current.name %></h1><p><%= current.description %></p></div>
+<div class="panel">
+<% if(page==='search'){ %>
+<h2>Find catalog items</h2><form action="/lab/search" method="get" class="row"><label class="sr" for="q">Search catalog</label><input id="q" name="q" placeholder="Search by product name" maxlength="120"><button>Search</button></form>
+<p class="result-caption">Search query: <span id="query-text"><%= query %></span></p>
+<div class="results" id="results"><% for(const item of results){ %><article class="record" data-record-id="<%= item.id %>"><span class="record-icon">▤</span><div><strong><%= item.name %></strong><small><%= item.category %> · <%= item.id %></small></div></article><% } %><% if(!results.length){ %><p>No matching records.</p><% } %></div>
+<% } else if(page==='messages'){ %>
+<h2>Post a synthetic message</h2><form id="message-form"><label for="message">Message</label><textarea id="message" required maxlength="1000" placeholder="Enter plain text…"></textarea><button>Post message</button></form><p id="message-status" role="status"></p><div id="messages" aria-live="polite"></div><script type="module" src="/client/messages.js"></script>
+<% } else if(page==='gallery'){ %>
+<h2>Choose an illustration</h2><div class="choices"><a class="choice" href="#atlas">Atlas</a><a class="choice" href="#orbit">Orbit</a><a class="choice" href="#horizon">Horizon</a></div><p id="gallery-status" role="status"></p><img id="gallery-image" class="gallery-image" hidden alt=""><script type="module" src="/client/gallery.js"></script>
+<% } else if(page==='timer'){ %>
+<h2>Set a countdown</h2><form class="row" action="/lab/timer"><label for="seconds">Seconds (1–60)</label><input id="seconds" name="seconds" inputmode="numeric" type="number" min="1" max="60" value="<%= seconds %>" required><button>Set duration</button></form><div class="timer" id="timer" data-seconds="<%= seconds %>"><output id="remaining"><%= seconds %></output><span>SECONDS</span></div><button id="start-timer" type="button">Start countdown</button><p id="timer-status" role="status">Ready.</p><script type="module" src="/client/timer.js"></script>
+<% } else if(page==='navigation'){ %>
+<h2>Choose your next step</h2><form class="row" action="/lab/navigation"><label for="next">Destination</label><select id="next" name="next"><option value="overview">Overview</option><option value="review" <% if(target.label==='Review'){ %>selected<% } %>>Review</option></select><button>Confirm selection</button></form><div class="route-card"><span>Approved route</span><strong><%= target.label %></strong><a class="button" id="next-link" href="<%= target.path %>">Continue →</a></div>
+<% } else if(page==='overview'||page==='review'){ %>
+<h2 id="destination-title"><%= page==='overview'?'Overview':'Review' %></h2><p>You reached a predefined local destination.</p><a class="button" href="/lab/navigation">Return to navigation</a>
+<% } else if(page==='resources'){ %>
+<h2>Select a trusted local module</h2><div class="choices"><button type="button" id="clock-select">Clock</button><button type="button" id="status-select">Status</button></div><p id="resource-status" role="status"></p><div class="route-card" id="resource-output"></div><script type="module" src="/client/resources.js"></script>
+<% } %>
+</div>
+<aside class="control"><span class="eyebrow">PRIMARY CONTROL</span><p><%= current.description %></p><span class="muted">Local synthetic data. No real credentials or external target traffic.</span></aside>
+<% } %>
+<footer>Independent educational implementation · CSC442 Secure Coding · P02</footer>
+</main></div></body></html>
