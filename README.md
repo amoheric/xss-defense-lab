@@ -37,7 +37,7 @@ npm run test:browser
 
 Run these after building. On supported Linux, install system dependencies with `npx playwright install --with-deps chromium`. The pinned workflow verifies all 24 case scenarios in each of two security profiles and the 76-instance regression baseline.
 
-The private development baseline passed 76/76 selected tests (7 unit, 13 integration, 56 browser; 0 failed/skipped), on matching Chromium. This is historical evidence; the new repository must run its own CI.
+This repository independently reproduced the development baseline in [its first post-merge main workflow](https://github.com/amoheric/xss-defense-lab/actions/runs/53215243484): **76/76 selected tests passed** (7 unit, 13 integration, 56 browser; 0 failed/skipped), on matching Chromium. See the [technical evaluation](docs/TECHNICAL_EVALUATION.md) for the exact evaluated commit and limitations.
 
 ## Engineering documentation
 
@@ -50,6 +50,6 @@ The private development baseline passed 76/76 selected tests (7 unit, 13 integra
 - [Security policy](SECURITY.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
-This source-only portfolio uses synthetic data and selected deterministic tests, not universal XSS prevention, production assurance, cross-browser verification or compliance certification. No third-party testing is authorized. Original coursework, private locators, screenshots and internal development history are excluded. The package stays private and is not published to npm.
+This source-only portfolio uses synthetic data and selected deterministic tests, not universal XSS prevention, production assurance, cross-browser verification or compliance certification. No third-party testing is authorized. Original coursework, private locators, screenshots and internal development history are excluded. The package is marked private in npm metadata and is not published to npm; this does not restrict the visibility of the source repository.
 
 Original project materials are licensed under [MIT](LICENSE); third-party rights remain separate.
